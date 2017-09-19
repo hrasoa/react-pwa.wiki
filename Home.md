@@ -1,3 +1,12 @@
+Folder structure:
+```
+app
+docker-compose.yml
+docker-sync.yml
+production.yml
+nginx.conf
+```
+
 docker-compose.yml
 ```yml
 version: "2"
