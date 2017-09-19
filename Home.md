@@ -83,7 +83,10 @@ http {
 
 Commands:
 ```shell
+$ docker-sync start
 $ docker-compose up -d
+```
+```shell
 $ docker-compose run app npm run build:prod
 $ docker-compose -f docker-compose.yml -f production.yml up -d
 ```
