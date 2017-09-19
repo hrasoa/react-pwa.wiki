@@ -1,6 +1,6 @@
 Folder structure:
 ```
-app
+app/
 docker-compose.yml
 docker-sync.yml
 production.yml
