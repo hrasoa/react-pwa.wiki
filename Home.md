@@ -44,7 +44,7 @@ production.yml
 version: "2"
 services:
   app:
-    command: [npm, "start"]
+    command: [npm, start]
 ```
 
 nginx.conf
