@@ -40,7 +40,7 @@ volumes:
 ```
 
 docker-sync.yml
-```
+```yml
 version: "2"
 
 options:  
