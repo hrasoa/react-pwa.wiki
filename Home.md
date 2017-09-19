@@ -39,6 +39,22 @@ volumes:
     external: true
 ```
 
+docker-sync.yml
+```
+version: "2"
+
+options:  
+  verbose: true
+
+syncs:
+  #IMPORTANT: ensure this name is unique and does not match your other application container name
+  app-sync: #tip: add -sync and you keep consistent names as a convention
+    src: './app'
+    sync_strategy: unison
+    sync_userid: '100'
+    sync_excludes: [ '.git', '.DS_STORE', '.idea' ]
+```
+
 production.yml
 ```yml
 version: "2"
