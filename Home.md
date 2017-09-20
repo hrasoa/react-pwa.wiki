@@ -7,6 +7,7 @@ openssl req -x509 -sha256 -newkey rsa:2048 -keyout cert.key -out cert.pem -days 
 Folder structure:
 ```
 app/
+certs/
 docker-compose.yml
 docker-sync.yml
 production.yml
@@ -65,6 +66,13 @@ production.yml
 ```yml
 version: "2"
 services:
+  nginx:
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.prod.conf:/nginx.conf
+      - ./certs:/etc/nginx/ssl
   app:
     command: [npm, start]
 ```
@@ -98,6 +106,81 @@ http {
 
         location /api {
             proxy_pass http://node-api;
+        }
+    }
+}
+```
+nginx.prod.conf
+```
+daemon off;
+worker_processes 4;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    gzip on;
+    gzip_static on;
+    gzip_http_version 1.0;
+    gzip_disable "MSIE [1-6].";
+    gzip_vary on;
+    gzip_comp_level 9;
+    gzip_proxied any;
+    gzip_types text/plain text/css application/x-javascript text/xml application/xml application/xml+rss text/javascript application/javascript;
+
+    upstream node-app {
+        server app:3000;
+    }
+
+    upstream node-api {
+        server app:3001;
+    }
+
+    server {
+        listen 80;
+        listen [::]:80;
+        server_name localhost;
+        return 301 https://$host$request_uri;
+    }
+
+    server {
+        listen [::]:443 ssl http2;
+        listen 443 ssl http2;
+
+        ssl                         on;
+        ssl_certificate             /etc/nginx/ssl/cert.pem;
+        ssl_certificate_key         /etc/nginx/ssl/cert.key; 
+
+        server_name                 localhost;       
+
+        location ~* \.(jpeg|jpg|gif|png|ico|css|bmp|js|gz|map|json)$ {
+            include  /etc/nginx/mime.types;
+            root /var/www/clientBuild/;
+        }
+
+        location / {            
+            proxy_pass http://node-app;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme; 
+            proxy_set_header Host $http_host;
+            proxy_set_header X-NginX-Proxy true;
+            proxy_read_timeout 5m;
+            proxy_connect_timeout 5m;
+            proxy_redirect off;
+        }
+
+        location /api {
+            proxy_pass http://node-api;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme; 
+            proxy_set_header Host $http_host;
+            proxy_set_header X-NginX-Proxy true;
+            proxy_read_timeout 5m;
+            proxy_connect_timeout 5m;
+            proxy_redirect off;
         }
     }
 }
