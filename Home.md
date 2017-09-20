@@ -1,4 +1,5 @@
 SSL:
+
 chrome://flags/#allow-insecure-localhost
 ```
 openssl req -x509 -sha256 -newkey rsa:2048 -keyout cert.key -out cert.pem -days 1024 -nodes -subj '/CN=localhost'
@@ -33,9 +34,9 @@ services:
   app:
     image: hrasoa/node
     user: devel
-    ports:
-      - "3000:3000"
-      - "3001:3001"
+    expose:
+      - "3000"
+      - "3001"
     command: [npm, run, "start:dev"]
     volumes:
       - app-sync:/var/www:nocopy # will be mounted on /var/www
